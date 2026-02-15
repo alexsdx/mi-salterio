@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5c3d2e">
+<title>Mi Salterio</title>
+<style>
+  :root {
+    --color-bg: #faf7f2;
+    --color-surface: #ffffff;
+    --color-primary: #5c3d2e;
+    --color-primary-light: #7a5a4a;
+    --color-accent: #b8860b;
+    --color-accent-light: #daa520;
+    --color-text: #3b2f2f;
+    --color-text-light: #6b5b5b;
+    --color-border: #e0d5c8;
+    --color-success: #5a7a3a;
+    --color-success-bg: #eef5e6;
+    --color-morning: #d4a017;
+    --color-evening: #4a5a8a;
+    --color-progress-bg: #e8e0d4;
+    --shadow-sm: 0 1px 3px rgba(60,40,20,0.08);
+    --shadow-md: 0 3px 12px rgba(60,40,20,0.1);
+    --shadow-lg: 0 6px 24px rgba(60,40,20,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Fade-in animation for view transitions */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #faf7f2;
+    padding: 16px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+  }
+
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .header-back {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #faf7f2;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 8px;
+    line-height: 1;
+    opacity: 0.9;
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-back:hover { opacity: 1; }
+
+  /* Container */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Dashboard */
+  .dashboard-title {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--color-text-light);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .plan-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--color-border);
+    transition: box-shadow 0.2s;
+  }
+
+  .plan-card:hover { box-shadow: var(--shadow-lg); }
+
+  .plan-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .plan-card h2 {
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    line-height: 1.3;
+  }
+
+  .plan-card .plan-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .progress-bar-container {
+    background: var(--color-progress-bg);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    margin-bottom: 16px;
+  }
+
+  .plan-card-buttons {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Completion congratulation banner */
+  .congrats-banner {
+    background: linear-gradient(135deg, #f5e6c8, #fdf3e0);
+    border: 1px solid var(--color-accent-light);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    color: var(--color-accent);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #faf7f2;
+    flex: 1;
+  }
+
+  .btn-primary:hover { background: var(--color-primary-light); }
+
+  .btn-secondary {
+    background: var(--color-bg);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover { background: var(--color-border); }
+
+  .btn-danger {
+    background: none;
+    color: #a04040;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border: 1px solid #d4a0a0;
+  }
+
+  .btn-danger:hover { background: #fdf0f0; }
+
+  .btn-success {
+    background: var(--color-success);
+    color: #fff;
+    font-size: 1rem;
+    padding: 14px 28px;
+    width: 100%;
+  }
+
+  .btn-success:hover { background: #4a6a2e; }
+
+  /* Plan View */
+  .plan-view-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .plan-view-header h2 {
+    font-size: 1.15rem;
+    color: var(--color-primary);
+    margin-bottom: 4px;
+  }
+
+  .plan-view-header p {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    font-style: italic;
+  }
+
+  .day-group {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .day-group.completed {
+    opacity: 0.6;
+  }
+
+  .day-header {
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--color-primary);
+    background: linear-gradient(90deg, rgba(92,61,46,0.05), transparent);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .session-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: 12px;
+    border-bottom: 1px solid rgba(224,213,200,0.5);
+  }
+
+  .session-row:last-child { border-bottom: none; }
+
+  .session-row:hover { background: rgba(184,134,11,0.04); }
+
+  /* Next session highlight */
+  .session-row.next {
+    border-left: 4px solid var(--color-accent-light);
+    background: rgba(184,134,11,0.06);
+  }
+
+  /* Keyboard focus-visible for session rows */
+  .session-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    background: rgba(184,134,11,0.06);
+  }
+
+  .session-icon {
+    font-size: 1.2rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .session-info {
+    flex: 1;
+  }
+
+  .session-time {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .session-psalms {
+    font-size: 0.95rem;
+    color: var(--color-text);
+  }
+
+  .session-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+  }
+
+  .session-check.done {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: #fff;
+  }
+
+  /* Reading View */
+  .reading-header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .reading-header h2 {
+    font-size: 1.1rem;
+    color: var(--color-primary);
+    margin-bottom: 4px;
+  }
+
+  .reading-header p {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    font-style: italic;
+  }
+
+  .reading-content {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+    padding: 24px 20px;
+    margin-bottom: 24px;
+  }
+
+  .psalm-section {
+    margin-bottom: 32px;
+  }
+
+  .psalm-section:last-child { margin-bottom: 0; }
+
+  .psalm-title {
+    font-size: 1.15rem;
+    color: var(--color-accent);
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 700;
+  }
+
+  .psalm-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    text-align: justify;
+  }
+
+  .verse-num {
+    font-size: 0.75rem;
+    color: var(--color-accent);
+    vertical-align: super;
+    font-weight: 700;
+    margin-right: 2px;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--color-text-light);
+    font-style: italic;
+  }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    text-align: center;
+    padding: 24px;
+    color: #a04040;
+    background: #fdf0f0;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+  }
+
+  .error-msg button {
+    margin-top: 12px;
+    padding: 8px 20px;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+    min-height: 44px;
+  }
+
+  /* Per-psalm error inline */
+  .psalm-error {
+    text-align: center;
+    padding: 16px;
+    color: #a04040;
+    background: #fdf0f0;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+
+  .psalm-error button {
+    margin-top: 8px;
+    padding: 6px 16px;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    min-height: 44px;
+  }
+
+  /* Offline badge */
+  .offline-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    color: var(--color-text-light);
+    background: var(--color-progress-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+
+  .modal h3 {
+    color: var(--color-primary);
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+  }
+
+  .modal p {
+    color: var(--color-text-light);
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .modal-buttons .btn { min-width: 110px; }
+
+  /* Translation selector */
+  .translation-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+  }
+
+  .translation-selector label {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    white-space: nowrap;
+  }
+
+  .translation-selector select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .translation-selector select:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .translation-badge {
+    font-size: 0.75rem;
+    color: var(--color-accent);
+    font-weight: 700;
+    background: rgba(184,134,11,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Completed banner */
+  .completed-banner {
+    background: var(--color-success-bg);
+    border: 1px solid #b8d8a0;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    color: var(--color-success);
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .header {
+      padding: 12px 16px;
+    }
+
+    .header h1 { font-size: 1.2rem; }
+
+    .container { padding: 16px 12px 32px; }
+
+    .plan-card { padding: 18px; }
+
+    .reading-content { padding: 18px 14px; }
+
+    .psalm-text { font-size: 1rem; }
+
+    .session-row {
+      padding: 14px 16px;
+    }
+
+    .btn-success {
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+      border-radius: 0;
+      padding: 16px 28px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn-unmark-sticky {
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .header h1 { font-size: 1.1rem; }
+    .container { padding: 12px 8px 28px; }
+    .plan-card { padding: 14px; }
+    .plan-card h2 { font-size: 1.05rem; }
+    .plan-card .plan-subtitle { font-size: 0.8rem; }
+    .btn { font-size: 0.9rem; padding: 10px 14px; }
+    .reading-content { padding: 14px 10px; }
+    .psalm-text { font-size: 0.95rem; }
+    .session-psalms { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="header-back" id="btnBack" style="display:none" aria-label="Volver">&#8592;</button>
+  <h1 id="headerTitle">Mi Salterio</h1>
+</div>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="viewDashboard">
+    <p class="dashboard-title">Elige un plan de lectura de los Salmos</p>
+    <div class="translation-selector">
+      <label for="selectTranslation">Traducción:</label>
+      <select id="selectTranslation" onchange="changeTranslation(this.value)">
+        <option value="RV1960">Reina-Valera 1960</option>
+        <option value="NVI">Nueva Versión Internacional</option>
+      </select>
+    </div>
+    <div id="cardMes" class="plan-card">
+      <div class="plan-card-header">
+        <h2>Los Salmos en un Mes</h2>
+      </div>
+      <p class="plan-subtitle">Libro de Oración Común — 30 días</p>
+      <div id="congratsMes"></div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBarMes" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="progressTextMes">0 de 60 sesiones</p>
+      <div class="plan-card-buttons">
+        <button class="btn btn-primary" id="btnContinuarMes">Comenzar</button>
+        <button class="btn btn-secondary" onclick="navigateTo('plan','mes')">Ver plan</button>
+      </div>
+    </div>
+    <div id="cardSemana" class="plan-card">
+      <div class="plan-card-header">
+        <h2>Los Salmos en una Semana</h2>
+      </div>
+      <p class="plan-subtitle">Salterio Ortodoxo Oriental — 7 días</p>
+      <div id="congratsSemana"></div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBarSemana" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="progressTextSemana">0 de 13 sesiones</p>
+      <div class="plan-card-buttons">
+        <button class="btn btn-primary" id="btnContinuarSemana">Comenzar</button>
+        <button class="btn btn-secondary" onclick="navigateTo('plan','semana')">Ver plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN VIEW -->
+  <div class="view" id="viewPlan">
+    <div class="plan-view-header">
+      <h2 id="planViewTitle"></h2>
+      <p id="planViewSubtitle"></p>
+    </div>
+    <div id="planViewList"></div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn btn-danger" id="btnReset">Reiniciar progreso</button>
+    </div>
+  </div>
+
+  <!-- READING VIEW -->
+  <div class="view" id="viewReading">
+    <div class="reading-header">
+      <h2 id="readingTitle"></h2>
+      <p id="readingSubtitle"></p>
+    </div>
+    <div id="readingBody"></div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" id="modalCancel">Cancelar</button>
+      <button class="btn btn-danger" id="modalConfirm">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+
+const PLAN_MES = [
+  { dia: 1,  manana: "1-5",         tarde: "6-8" },
+  { dia: 2,  manana: "9-11",        tarde: "12-14" },
+  { dia: 3,  manana: "15-17",       tarde: "18" },
+  { dia: 4,  manana: "19-21",       tarde: "22-23" },
+  { dia: 5,  manana: "24-26",       tarde: "27-29" },
+  { dia: 6,  manana: "30-31",       tarde: "32-34" },
+  { dia: 7,  manana: "35-36",       tarde: "37" },
+  { dia: 8,  manana: "38-40",       tarde: "41-43" },
+  { dia: 9,  manana: "44-46",       tarde: "47-49" },
+  { dia: 10, manana: "50-52",       tarde: "53-55" },
+  { dia: 11, manana: "56-58",       tarde: "59-61" },
+  { dia: 12, manana: "62-64",       tarde: "65-67" },
+  { dia: 13, manana: "68",          tarde: "69-70" },
+  { dia: 14, manana: "71-72",       tarde: "73-74" },
+  { dia: 15, manana: "75-77",       tarde: "78" },
+  { dia: 16, manana: "79-81",       tarde: "82-85" },
+  { dia: 17, manana: "86-88",       tarde: "89" },
+  { dia: 18, manana: "90-92",       tarde: "93-94" },
+  { dia: 19, manana: "95-97",       tarde: "98-101" },
+  { dia: 20, manana: "102-103",     tarde: "104" },
+  { dia: 21, manana: "105",         tarde: "106" },
+  { dia: 22, manana: "107",         tarde: "108-109" },
+  { dia: 23, manana: "110-113",     tarde: "114-115" },
+  { dia: 24, manana: "116-118",     tarde: "119:1-32" },
+  { dia: 25, manana: "119:33-72",   tarde: "119:73-104" },
+  { dia: 26, manana: "119:105-144", tarde: "119:145-176" },
+  { dia: 27, manana: "120-125",     tarde: "126-131" },
+  { dia: 28, manana: "132-135",     tarde: "136-138" },
+  { dia: 29, manana: "139-140",     tarde: "141-143" },
+  { dia: 30, manana: "144-146",     tarde: "147-150" },
+];
+
+const PLAN_SEMANA = [
+  { dia: "Domingo",   manana: "9-24",    tarde: null },
+  { dia: "Lunes",     manana: "25-37",   tarde: "38-46" },
+  { dia: "Martes",    manana: "47-64",   tarde: "65-70" },
+  { dia: "Miércoles", manana: "71-85",   tarde: "86-91" },
+  { dia: "Jueves",    manana: "92-105",  tarde: "106-109" },
+  { dia: "Viernes",   manana: "135-150", tarde: "120-134" },
+  { dia: "Sábado",    manana: "110-119", tarde: "1-8" },
+];
+
+// ==================== STATE ====================
+
+const STORAGE_KEY_MES = "salterio_mes";
+const STORAGE_KEY_SEMANA = "salterio_semana";
+
+function getProgress(plan) {
+  const key = plan === "mes" ? STORAGE_KEY_MES : STORAGE_KEY_SEMANA;
+  const saved = localStorage.getItem(key);
+  return saved ? JSON.parse(saved) : {};
+}
+
+function saveProgress(plan, progress) {
+  const key = plan === "mes" ? STORAGE_KEY_MES : STORAGE_KEY_SEMANA;
+  localStorage.setItem(key, JSON.stringify(progress));
+}
+
+function sessionKey(dayIndex, time) {
+  return `${dayIndex}_${time}`;
+}
+
+function isSessionDone(plan, dayIndex, time) {
+  return !!getProgress(plan)[sessionKey(dayIndex, time)];
+}
+
+function markSessionDone(plan, dayIndex, time) {
+  const progress = getProgress(plan);
+  progress[sessionKey(dayIndex, time)] = true;
+  saveProgress(plan, progress);
+}
+
+function unmarkSession(plan, dayIndex, time) {
+  const progress = getProgress(plan);
+  delete progress[sessionKey(dayIndex, time)];
+  saveProgress(plan, progress);
+}
+
+function resetPlan(plan) {
+  const key = plan === "mes" ? STORAGE_KEY_MES : STORAGE_KEY_SEMANA;
+  localStorage.removeItem(key);
+}
+
+function countCompleted(plan) {
+  return Object.keys(getProgress(plan)).length;
+}
+
+function totalSessions(plan) {
+  return plan === "mes" ? 60 : 13;
+}
+
+function getSessions(plan) {
+  const data = plan === "mes" ? PLAN_MES : PLAN_SEMANA;
+  const sessions = [];
+  data.forEach((day, i) => {
+    sessions.push({ dayIndex: i, time: "manana", psalms: day.manana, dayLabel: day.dia });
+    if (day.tarde) {
+      sessions.push({ dayIndex: i, time: "tarde", psalms: day.tarde, dayLabel: day.dia });
+    }
+  });
+  return sessions;
+}
+
+function findNextSession(plan) {
+  const sessions = getSessions(plan);
+  for (const s of sessions) {
+    if (!isSessionDone(plan, s.dayIndex, s.time)) return s;
+  }
+  return null;
+}
+
+// ==================== NAVIGATION ====================
+
+let currentView = "dashboard";
+let currentPlan = null;
+let currentSession = null;
+
+function navigateTo(view, plan, session) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  currentView = view;
+  currentPlan = plan || null;
+  currentSession = session || null;
+
+  const backBtn = document.getElementById("btnBack");
+  const title = document.getElementById("headerTitle");
+
+  if (view === "dashboard") {
+    document.getElementById("viewDashboard").classList.add("active");
+    backBtn.style.display = "none";
+    title.textContent = "Mi Salterio";
+    updateDashboard();
+  } else if (view === "plan") {
+    document.getElementById("viewPlan").classList.add("active");
+    backBtn.style.display = "block";
+    title.textContent = plan === "mes" ? "Plan Mensual" : "Plan Semanal";
+    renderPlanView(plan);
+  } else if (view === "reading") {
+    document.getElementById("viewReading").classList.add("active");
+    backBtn.style.display = "block";
+    title.textContent = "Lectura";
+    renderReadingView(plan, session);
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("btnBack").addEventListener("click", () => {
+  if (currentView === "reading") {
+    navigateTo("plan", currentPlan);
+  } else if (currentView === "plan") {
+    navigateTo("dashboard");
+  }
+});
+
+// ==================== DASHBOARD ====================
+
+function updateDashboard() {
+  // Plan Mensual
+  const compMes = countCompleted("mes");
+  const totMes = totalSessions("mes");
+  const pctMes = totMes > 0 ? Math.round((compMes / totMes) * 100) : 0;
+  document.getElementById("progressBarMes").style.width = pctMes + "%";
+  document.getElementById("progressTextMes").textContent = `${compMes} de ${totMes} sesiones`;
+
+  // Congrats banner for mes
+  const congratsMes = document.getElementById("congratsMes");
+  if (compMes === totMes) {
+    congratsMes.innerHTML = `<div class="congrats-banner">Has completado todos los Salmos en un Mes.<br>¡Gloria a Dios!</div>`;
+  } else {
+    congratsMes.innerHTML = "";
+  }
+
+  const btnMes = document.getElementById("btnContinuarMes");
+  const nextMes = findNextSession("mes");
+  if (!nextMes) {
+    btnMes.textContent = "Completado";
+    btnMes.disabled = true;
+    btnMes.onclick = null;
+  } else {
+    btnMes.disabled = false;
+    btnMes.textContent = compMes > 0 ? "Continuar" : "Comenzar";
+    btnMes.onclick = () => navigateTo("reading", "mes", nextMes);
+  }
+
+  // Plan Semanal
+  const compSem = countCompleted("semana");
+  const totSem = totalSessions("semana");
+  const pctSem = totSem > 0 ? Math.round((compSem / totSem) * 100) : 0;
+  document.getElementById("progressBarSemana").style.width = pctSem + "%";
+  document.getElementById("progressTextSemana").textContent = `${compSem} de ${totSem} sesiones`;
+
+  // Congrats banner for semana
+  const congratsSemana = document.getElementById("congratsSemana");
+  if (compSem === totSem) {
+    congratsSemana.innerHTML = `<div class="congrats-banner">Has completado todos los Salmos en una Semana.<br>¡Gloria a Dios!</div>`;
+  } else {
+    congratsSemana.innerHTML = "";
+  }
+
+  const btnSem = document.getElementById("btnContinuarSemana");
+  const nextSem = findNextSession("semana");
+  if (!nextSem) {
+    btnSem.textContent = "Completado";
+    btnSem.disabled = true;
+    btnSem.onclick = null;
+  } else {
+    btnSem.disabled = false;
+    btnSem.textContent = compSem > 0 ? "Continuar" : "Comenzar";
+    btnSem.onclick = () => navigateTo("reading", "semana", nextSem);
+  }
+}
+
+// ==================== PLAN VIEW ====================
+
+function renderPlanView(plan) {
+  const data = plan === "mes" ? PLAN_MES : PLAN_SEMANA;
+  const titleEl = document.getElementById("planViewTitle");
+  const subtitleEl = document.getElementById("planViewSubtitle");
+  const listEl = document.getElementById("planViewList");
+
+  if (plan === "mes") {
+    titleEl.textContent = "Los Salmos en un Mes";
+    subtitleEl.textContent = "Libro de Oración Común — 30 días, 60 sesiones";
+  } else {
+    titleEl.textContent = "Los Salmos en una Semana";
+    subtitleEl.textContent = "Salterio Ortodoxo Oriental — 7 días, 13 sesiones";
+  }
+
+  // Reset button
+  document.getElementById("btnReset").onclick = () => showResetModal(plan);
+
+  // Find next pending session
+  const nextSess = findNextSession(plan);
+  const nextKey = nextSess ? sessionKey(nextSess.dayIndex, nextSess.time) : null;
+
+  let html = "";
+
+  data.forEach((day, i) => {
+    const dayLabel = plan === "mes" ? `Día ${day.dia}` : day.dia;
+    const mDone = isSessionDone(plan, i, "manana");
+    const tDone = day.tarde ? isSessionDone(plan, i, "tarde") : true;
+    const allDone = mDone && tDone;
+
+    html += `<div class="day-group${allDone ? ' completed' : ''}">`;
+    html += `<div class="day-header">${dayLabel}</div>`;
+
+    // Morning
+    const mIsNext = nextKey === sessionKey(i, "manana");
+    html += buildSessionRow(plan, i, "manana", day.manana, mDone, dayLabel, mIsNext);
+
+    // Evening
+    if (day.tarde) {
+      const tIsNext = nextKey === sessionKey(i, "tarde");
+      html += buildSessionRow(plan, i, "tarde", day.tarde, isSessionDone(plan, i, "tarde"), dayLabel, tIsNext);
+    }
+
+    html += `</div>`;
+  });
+
+  listEl.innerHTML = html;
+
+  // Add keyboard listeners for session rows
+  listEl.querySelectorAll(".session-row").forEach(row => {
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        row.click();
+      }
+    });
+  });
+}
+
+function buildSessionRow(plan, dayIndex, time, psalms, done, dayLabel, isNext) {
+  const icon = time === "manana" ? "&#9728;" : "&#9790;";
+  const iconColor = time === "manana" ? "var(--color-morning)" : "var(--color-evening)";
+  const label = time === "manana" ? "Mañana" : "Tarde";
+  const psalmsLabel = formatPsalmsLabel(psalms);
+  const check = done
+    ? `<div class="session-check done">&#10003;</div>`
+    : `<div class="session-check"></div>`;
+  const nextClass = isNext ? " next" : "";
+
+  return `
+    <div class="session-row${nextClass}" tabindex="0" role="button" aria-label="${label}: ${psalmsLabel}" onclick="openReading('${plan}',${dayIndex},'${time}')">
+      <div class="session-icon" style="color:${iconColor}">${icon}</div>
+      <div class="session-info">
+        <div class="session-time">${label}</div>
+        <div class="session-psalms">${psalmsLabel}</div>
+      </div>
+      ${check}
+    </div>`;
+}
+
+function formatPsalmsLabel(range) {
+  if (range.includes(":")) {
+    return `Salmo ${range}`;
+  }
+  if (range.includes("-")) {
+    const [start, end] = range.split("-");
+    return `Salmos ${start}–${end}`;
+  }
+  return `Salmo ${range}`;
+}
+
+function openReading(plan, dayIndex, time) {
+  const data = plan === "mes" ? PLAN_MES : PLAN_SEMANA;
+  const day = data[dayIndex];
+  const psalms = time === "manana" ? day.manana : day.tarde;
+  const dayLabel = plan === "mes" ? `Día ${day.dia}` : day.dia;
+  navigateTo("reading", plan, { dayIndex, time, psalms, dayLabel });
+}
+
+// ==================== READING VIEW ====================
+
+function renderReadingView(plan, session) {
+  const { dayIndex, time, psalms, dayLabel } = session;
+  const timeLabel = time === "manana" ? "Mañana" : "Tarde";
+  const icon = time === "manana" ? "&#9728;" : "&#9790;";
+
+  const translationName = TRANSLATIONS[currentTranslation];
+  document.getElementById("readingTitle").innerHTML = `${dayLabel} &mdash; ${icon} ${timeLabel}`;
+  document.getElementById("readingSubtitle").innerHTML = `${formatPsalmsLabel(psalms)} <span class="translation-badge">${translationName}</span>`;
+
+  const body = document.getElementById("readingBody");
+  body.innerHTML = `
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      <p>Cargando texto bíblico...</p>
+    </div>`;
+
+  fetchPsalms(psalms).then(sections => {
+    let html = `<div class="reading-content">`;
+
+    for (const section of sections) {
+      html += `<div class="psalm-section">`;
+      html += `<div class="psalm-title">${section.title}`;
+      if (section.offline) {
+        html += `<span class="offline-badge">(sin conexión)</span>`;
+      }
+      html += `</div>`;
+      if (section.error) {
+        html += `<div class="psalm-error">
+          <p>No se pudo cargar ${section.title}.</p>
+          <button onclick="retryPsalm(this, ${section.chapter}, '${section.title}')">Reintentar</button>
+        </div>`;
+      } else {
+        html += `<div class="psalm-text">${section.html}</div>`;
+      }
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+
+    const done = isSessionDone(plan, dayIndex, time);
+    if (done) {
+      html += `<div class="completed-banner">Sesión completada</div>`;
+      html += `<button class="btn btn-secondary" id="btnUnmark" style="width:100%;margin-top:8px;">Desmarcar sesión</button>`;
+    } else {
+      html += `<button class="btn btn-success" id="btnMarkDone">Marcar como leído</button>`;
+    }
+
+    body.innerHTML = html;
+
+    const markBtn = document.getElementById("btnMarkDone");
+    if (markBtn) {
+      markBtn.addEventListener("click", () => {
+        markSessionDone(plan, dayIndex, time);
+        navigateTo("plan", plan);
+      });
+    }
+
+    const unmarkBtn = document.getElementById("btnUnmark");
+    if (unmarkBtn) {
+      unmarkBtn.addEventListener("click", () => {
+        unmarkSession(plan, dayIndex, time);
+        navigateTo("plan", plan);
+      });
+    }
+  }).catch(err => {
+    body.innerHTML = `
+      <div class="error-msg">
+        <p>No se pudo cargar el texto. Verifica tu conexión a internet.</p>
+        <button onclick="renderReadingView('${plan}', currentSession)">Reintentar</button>
+      </div>`;
+  });
+}
+
+// Retry loading a single psalm inline
+function retryPsalm(btn, chapter, title) {
+  const errorDiv = btn.closest(".psalm-error");
+  errorDiv.innerHTML = `<div class="loading-spinner" style="margin:0 auto;"></div>`;
+  fetchChapter(chapter).then(verses => {
+    const sectionEl = errorDiv.closest(".psalm-section");
+    let html = "";
+    for (const v of verses) {
+      html += `<span class="verse-num">${v.number}</span>${v.text.trim()} `;
+    }
+    sectionEl.querySelector(".psalm-title").innerHTML = title;
+    errorDiv.outerHTML = `<div class="psalm-text">${html.trim()}</div>`;
+  }).catch(() => {
+    errorDiv.innerHTML = `<p>No se pudo cargar ${title}.</p><button onclick="retryPsalm(this, ${chapter}, '${title}')">Reintentar</button>`;
+  });
+}
+
+// ==================== TRANSLATION ====================
+
+const TRANSLATIONS = {
+  "RV1960": "Reina-Valera 1960",
+  "NVI": "Nueva Versión Internacional"
+};
+
+const STORAGE_KEY_TRANSLATION = "salterio_traduccion";
+
+let currentTranslation = localStorage.getItem(STORAGE_KEY_TRANSLATION) || "RV1960";
+
+function changeTranslation(value) {
+  currentTranslation = value;
+  localStorage.setItem(STORAGE_KEY_TRANSLATION, value);
+  // Clear in-memory cache since translation changed
+  Object.keys(chapterCache).forEach(k => delete chapterCache[k]);
+}
+
+// Set initial value of selector
+document.getElementById("selectTranslation").value = currentTranslation;
+
+// ==================== API ====================
+// Uses bolls.life — Psalms = book 19
+// Format: /get-text/{translation}/19/{chapter}/
+
+// In-memory cache for fetched chapters
+const chapterCache = {};
+
+async function fetchChapter(chapterNum) {
+  const cacheKey = `${currentTranslation}_${chapterNum}`;
+  if (chapterCache[cacheKey]) return chapterCache[cacheKey];
+
+  const localCacheKey = `salterio_cache_${currentTranslation}_${chapterNum}`;
+  const url = `https://bolls.life/get-text/${currentTranslation}/19/${chapterNum}/`;
+
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const verses = data.map(item => ({
+      number: item.verse,
+      text: item.text.replace(/<br\s*\/?>/g, " ").replace(/<[^>]*>/g, "")
+    }));
+    chapterCache[cacheKey] = verses;
+    // Save to localStorage for offline use
+    try { localStorage.setItem(localCacheKey, JSON.stringify(verses)); } catch(e) {}
+    return verses;
+  } catch (fetchErr) {
+    // Try offline cache from localStorage
+    const cached = localStorage.getItem(localCacheKey);
+    if (cached) {
+      const verses = JSON.parse(cached);
+      verses._offline = true;
+      chapterCache[cacheKey] = verses;
+      return verses;
+    }
+    throw fetchErr;
+  }
+}
+
+function parseRange(range) {
+  if (range.includes(":")) {
+    const [chap, verseRange] = range.split(":");
+    const [vStart, vEnd] = verseRange.split("-").map(Number);
+    return [{
+      chapter: Number(chap),
+      verseStart: vStart,
+      verseEnd: vEnd,
+      title: `Salmo ${chap} (${verseRange})`
+    }];
+  }
+
+  if (range.includes("-")) {
+    const [start, end] = range.split("-").map(Number);
+    const items = [];
+    for (let n = start; n <= end; n++) {
+      items.push({ chapter: n, verseStart: null, verseEnd: null, title: `Salmo ${n}` });
+    }
+    return items;
+  }
+
+  const n = Number(range);
+  return [{ chapter: n, verseStart: null, verseEnd: null, title: `Salmo ${n}` }];
+}
+
+async function fetchPsalms(range) {
+  const items = parseRange(range);
+  const results = [];
+
+  // Fetch all needed chapters individually (with per-psalm error handling)
+  const chaptersNeeded = [...new Set(items.map(i => i.chapter))];
+  const chapterResults = {};
+
+  await Promise.all(chaptersNeeded.map(async (c) => {
+    try {
+      chapterResults[c] = await fetchChapter(c);
+    } catch (err) {
+      // Retry once
+      try {
+        chapterResults[c] = await fetchChapter(c);
+      } catch (retryErr) {
+        chapterResults[c] = { _error: true };
+      }
+    }
+  }));
+
+  for (const item of items) {
+    const chapterData = chapterResults[item.chapter];
+
+    if (chapterData && chapterData._error) {
+      results.push({ title: item.title, html: "", error: true, chapter: item.chapter });
+      continue;
+    }
+
+    const cacheKey = `${currentTranslation}_${item.chapter}`;
+    const verses = chapterCache[cacheKey] || chapterData;
+    const isOffline = verses && verses._offline;
+
+    let filtered = Array.isArray(verses) ? verses : [];
+    if (item.verseStart !== null && item.verseEnd !== null) {
+      filtered = filtered.filter(v => v.number >= item.verseStart && v.number <= item.verseEnd);
+    }
+
+    let html = "";
+    for (const v of filtered) {
+      html += `<span class="verse-num">${v.number}</span>${v.text.trim()} `;
+    }
+
+    results.push({ title: item.title, html: html.trim(), offline: isOffline, chapter: item.chapter });
+  }
+
+  return results;
+}
+
+// ==================== MODAL ====================
+
+function showResetModal(plan) {
+  const overlay = document.getElementById("modalOverlay");
+  const planName = plan === "mes" ? "plan mensual" : "plan semanal";
+  document.getElementById("modalTitle").textContent = "Reiniciar progreso";
+  document.getElementById("modalMsg").textContent = `Se borrará todo el progreso del ${planName}. Esta acción no se puede deshacer.`;
+
+  overlay.classList.add("active");
+
+  document.getElementById("modalCancel").onclick = () => overlay.classList.remove("active");
+  document.getElementById("modalConfirm").onclick = () => {
+    resetPlan(plan);
+    overlay.classList.remove("active");
+    navigateTo("plan", plan);
+  };
+}
+
+// Close modal on overlay click
+document.getElementById("modalOverlay").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) {
+    e.currentTarget.classList.remove("active");
+  }
+});
+
+// ==================== INIT ====================
+
+updateDashboard();
+</script>
+
+</body>
+</html>
